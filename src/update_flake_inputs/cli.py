@@ -163,6 +163,7 @@ def process_flake_updates(
 
     """
     # Discover flake files
+    logger.info("Discovering Flakes")
     flakes = flake_service.discover_flake_files(exclude_patterns)
     if not flakes:
         logger.info("No flake files found")

@@ -107,7 +107,7 @@ class GiteaService:
         try:
             with tempfile.TemporaryDirectory(prefix="flake-update-") as temp_dir:
                 worktree_path = Path(temp_dir) / branch_name
-
+                logger.info("Trying to add worktree")
                 # Create worktree
                 subprocess.run(
                     [
