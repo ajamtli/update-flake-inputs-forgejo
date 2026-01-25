@@ -69,7 +69,7 @@ runs:
         $NIX_CONFIG}"
 
         set -x
-
+        nix flake info
         nix run \
           "${GITHUB_ACTION_PATH}#update-flake-inputs" -- \
           --gitea-url "${{ inputs.forgejo-url }}" \
