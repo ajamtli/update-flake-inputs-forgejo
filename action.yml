@@ -69,6 +69,8 @@ runs:
         $NIX_CONFIG}"
 
         set -x
+        cd "${GITHUB_ACTION_PATH}"
+        nix flake info
         nix flake check
         nix run \
           "${GITHUB_ACTION_PATH}#update-flake-inputs" -- \
