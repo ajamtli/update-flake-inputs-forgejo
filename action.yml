@@ -69,14 +69,9 @@ runs:
         $NIX_CONFIG}"
 
         set -x
-        cd "${GITHUB_ACTION_PATH}"
-        ls
-        cat flake.nix
-        nix flake update
-        nix flake info
-        nix flake check
+          # "${GITHUB_ACTION_PATH}#update-flake-inputs" -- \
         nix run \
-          "${GITHUB_ACTION_PATH}#update-flake-inputs" -- \
+          github:ajamtli/update-flake-inputs-forgejo#update-flake-inputs -- \
           --gitea-url "${{ inputs.forgejo-url }}" \
           --gitea-token "${{ inputs.forgejo-token }}" \
           --gitea-repository "${{ inputs.forgejo-repository }}" \
