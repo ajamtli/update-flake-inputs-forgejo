@@ -175,6 +175,7 @@ class GiteaService:
             request.data = json.dumps(data).encode("utf-8")
 
         try:
+            logger.info(f"{method} {url}")
             with urllib.request.urlopen(request) as response:  # noqa: S310
                 return json.loads(response.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
