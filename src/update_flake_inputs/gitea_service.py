@@ -169,7 +169,6 @@ class GiteaService:
             "Accept": "application/json",
         }
 
-        logger.info(f"#### {method} {url}")
         request = urllib.request.Request(url, method=method, headers=headers)  # noqa: S310
 
         if data:
@@ -180,7 +179,7 @@ class GiteaService:
                 return json.loads(response.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
             error_body = e.read().decode("utf-8")
-            msg = f"API request failed: {e.code} {e.reason} - {error_body}"
+            msg = f"API request failed {method} {url}: {e.code} {e.reason} - {error_body}"
             raise APIError(msg, e.code) from e
         except (urllib.error.URLError, OSError) as e:
             msg = f"API request failed: {e}"
