@@ -71,7 +71,7 @@ runs:
         set -x
           # "${GITHUB_ACTION_PATH}#update-flake-inputs" -- \
         nix run \
-          github:ajamtli/update-flake-inputs-forgejo#update-flake-inputs -- \
+          github:ajamtli/update-flake-inputs-forgejo?ref=dev#update-flake-inputs -- \
           --gitea-url "${{ inputs.forgejo-url }}" \
           --gitea-token "${{ inputs.forgejo-token }}" \
           --gitea-repository "${{ inputs.forgejo-repository }}" \
