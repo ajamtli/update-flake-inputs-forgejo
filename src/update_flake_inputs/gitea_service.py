@@ -176,7 +176,10 @@ class GiteaService:
 
         try:
             with urllib.request.urlopen(request) as response:  # noqa: S310
-                return json.loads(response.read().decode("utf-8"))
+              resp_data = response.read().decode("utf-8")
+              if resp_data == "":
+                return None
+              return json.loads(resp_data)
         except urllib.error.HTTPError as e:
             error_body = e.read().decode("utf-8")
             msg = f"API request failed: {e.code} {e.reason} - {error_body}"
@@ -279,7 +282,7 @@ class GiteaService:
         title: str,
         body: str,
         *,
-        auto_merge: bool = False,
+        auto_merge: str = "off",
     ) -> None:
         """Create a pull request.
 
@@ -288,7 +291,7 @@ class GiteaService:
             base_branch: Target branch
             title: PR title
             body: PR description
-            auto_merge: Whether to automatically merge when checks succeed
+            auto_merge: Whether to automatically merge when checks succeed (off, wait, nowait)
 
         """
         endpoint = f"/repos/{self.owner}/{self.repo}/pulls"
@@ -312,14 +315,14 @@ class GiteaService:
             return  # Exit early if PR creation failed
 
         # Auto-merge if requested and PR was created successfully
-        if auto_merge:
+        if auto_merge != "off":
             try:
-                self._merge_pull_request(pr["number"])
+                self._merge_pull_request(pr["number"], auto_merge)
             except APIError:
                 logger.exception("Failed to auto-merge pull request #%d", pr["number"])
                 # Don't re-raise - PR was created successfully
 
-    def _merge_pull_request(self, pr_number: int) -> None:
+    def _merge_pull_request(self, pr_number: int, wait_mode: str) -> None:
         """Merge a pull request when checks succeed.
 
         Args:
@@ -331,9 +334,13 @@ class GiteaService:
         """
         endpoint = f"/repos/{self.owner}/{self.repo}/pulls/{pr_number}/merge"
 
+        waitForChecks = False
+        if wait_mode == "wait":
+          waitForChecks = True
+
         merge_data: dict[str, object] = {
             "Do": "merge",
-            "merge_when_checks_succeed": True,
+            "merge_when_checks_succeed": waitForChecks,
             "delete_branch_after_merge": True,
         }
 
@@ -352,7 +359,7 @@ class GiteaService:
                 time.sleep(2)
                 continue
 
-            if response.get("message") == "Please try again later":
+            if response is not None and response.get("message") == "Please try again later":
                 if attempt < max_retries - 1:
                     logger.info("Merge not ready, retrying in 2 seconds...")
                     time.sleep(2)
