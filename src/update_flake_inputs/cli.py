@@ -68,8 +68,8 @@ def parse_args() -> argparse.Namespace:
 
     parser.add_argument(
         "--auto-merge",
-        action="store_true",
-        help="Automatically merge PRs when checks succeed",
+        default="off",
+        help="Automatically merge PRs when checks succeed (off, wait, nowait)",
     )
 
     parser.add_argument(
@@ -150,7 +150,7 @@ def process_flake_updates(
     exclude_patterns: str,
     base_branch: str,
     *,
-    auto_merge: bool,
+    auto_merge: str,
 ) -> None:
     """Process all flake updates.
 
@@ -159,7 +159,7 @@ def process_flake_updates(
         gitea_service: Gitea service instance
         exclude_patterns: Patterns to exclude
         base_branch: Base branch for PRs
-        auto_merge: Whether to automatically merge PRs
+        auto_merge: Whether to automatically merge PRs (off, wait, nowait)
 
     """
     # Discover flake files
