@@ -64,7 +64,7 @@ runs:
           if [[ "${{ inputs.wait-for-checks }}" == "false" ]]; then
             MERGE_MODE="nowait"
           fi
-          AUTO_MERGE_FLAG="--auto-merge=${AUTO_MERGE_FLAG}"
+          AUTO_MERGE_FLAG="--auto-merge=${MERGE_MODE}"
         fi
 
         # Prepend GitHub access token to NIX_CONFIG if provided
